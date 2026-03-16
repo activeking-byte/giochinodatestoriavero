@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storia Trainer - Date Storiche</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Menu principale */
+        .menu-screen {
+            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 50%, #fecaca 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .header h1 {
+            font-size: 5rem;
+            font-weight: 900;
+            background: linear-gradient(to right, #7f1d1d, #92400e, #7f1d1d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            line-height: 1;
+        }
+
+        .header p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #991b1b;
+            letter-spacing: 0.2em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-badge {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.6);
+            border: 2px solid #fecaca;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-family: monospace;
+            color: #991b1b;
+        }
+
+        .category-selector {
+            margin-bottom: 3rem;
+        }
+
+        .category-selector h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #7f1d1d;
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .category-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .category-btn {
+            padding: 1.5rem;
+            border-radius: 1rem;
+            font-weight: 700;
+            font-size: 1.125rem;
+            border: 4px solid;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .category-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .category-btn.active {
+            transform: scale(1.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .category-btn.all {
+            color: #7f1d1d;
+            border-color: #fca5a5;
+        }
+
+        .category-btn.all.active {
+            background: #7f1d1d;
+            color: white;
+            border-color: #7f1d1d;
+        }
+
+        .category-btn.fascismo {
+            color: #000;
+            border-color: #d1d5db;
+        }
+
+        .category-btn.fascismo.active {
+            background: #000;
+            color: white;
+            border-color: #000;
+        }
+
+        .category-btn.russia {
+            color: #b91c1c;
+            border-color: #fca5a5;
+        }
+
+        .category-btn.russia.active {
+            background: #b91c1c;
+            color: white;
+            border-color: #b91c1c;
+        }
+
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .mode-card {
+            background: linear-gradient(135deg, var(--color-from), var(--color-to));
+            border-radius: 1.5rem;
+            padding: 2rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .mode-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0);
+            transition: all 0.3s;
+        }
+
+        .mode-card:hover::before {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .mode-card .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .mode-card h3 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .mode-card p {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+        }
+
+        /* Schermate modalità */
+        .mode-screen {
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .mode-screen.flashcard { background: linear-gradient(135deg, #dbeafe 0%, #c7d2fe 50%, #dbeafe 100%); }
+        .mode-screen.quiz { background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 50%, #d1fae5 100%); }
+        .mode-screen.practice { background: linear-gradient(135deg, #e9d5ff 0%, #f3e8ff 50%, #e9d5ff 100%); }
+        .mode-screen.timeline { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fef3c7 100%); }
+
+        .mode-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        .back-btn, .reset-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-btn:hover, .reset-btn:hover {
+            background: white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .mode-title {
+            text-align: center;
+        }
+
+        .mode-title h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #111827;
+        }
+
+        .mode-title p {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #4b5563;
+            margin-top: 0.25rem;
+        }
+
+        .score-display {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .score-box {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-percentage {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #111827;
+        }
+
+        .score-fraction {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #4b5563;
+            text-align: center;
+        }
+
+        .reset-btn {
+            padding: 0.75rem;
+            font-size: 1.5rem;
+        }
+
+        /* Flashcard */
+        .flashcard {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 3rem;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 4px solid #bfdbfe;
+            margin-bottom: 2rem;
+        }
+
+        .flashcard:hover {
+            transform: scale(1.02);
+        }
+
+        .flashcard-date {
+            font-size: 4rem;
+            font-weight: 900;
+            color: #1e3a8a;
+            margin-bottom: 1.5rem;
+        }
+
+        .flashcard-hint {
+            font-size: 1.25rem;
+            color: #2563eb;
+            font-weight: 600;
+        }
+
+        .flashcard-event {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .flashcard-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: #dbeafe;
+            color: #1e3a8a;
+            border-radius: 2rem;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .flashcard-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .flashcard-btn {
+            flex: 1;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-center: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .flashcard-btn.wrong {
+            background: #dc2626;
+            color: white;
+        }
+
+        .flashcard-btn.wrong:hover {
+            background: #b91c1c;
+        }
+
+        .flashcard-btn.correct {
+            background: #16a34a;
+            color: white;
+        }
+
+        .flashcard-btn.correct:hover {
+            background: #15803d;
+        }
+
+        /* Quiz */
+        .quiz-question {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 3rem;
+            margin-bottom: 2rem;
+            border: 4px solid #bbf7d0;
+        }
+
+        .quiz-question h2 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #065f46;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .quiz-question p {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .quiz-option {
+            padding: 2rem;
+            border-radius: 1rem;
+            font-weight: 700;
+            font-size: 1.5rem;
+            border: 4px solid #bbf7d0;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            color: #065f46;
+        }
+
+        .quiz-option:hover:not(:disabled) {
+            border-color: #86efac;
+            transform: scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .quiz-option:disabled {
+            cursor: not-allowed;
+        }
+
+        .quiz-option.correct {
+            background: #16a34a;
+            color: white;
+            border-color: #16a34a;
+            transform: scale(1.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .quiz-option.wrong {
+            background: #dc2626;
+            color: white;
+            border-color: #dc2626;
+        }
+
+        .quiz-option.faded {
+            background: #e5e7eb;
+            color: #9ca3af;
+            border-color: #d1d5db;
+        }
+
+        /* Practice */
+        .practice-box {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 3rem;
+            border: 4px solid #e9d5ff;
+        }
+
+        .practice-box h2 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #6b21a8;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .practice-box .event {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            text-align: center;
+            line-height: 1.5;
+            margin-bottom: 2rem;
+        }
+
+        .practice-input {
+            width: 100%;
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 1.5rem;
+            border: 4px solid #d8b4fe;
+            border-radius: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .practice-input:focus {
+            border-color: #9333ea;
+        }
+
+        .practice-input:disabled {
+            background: #f3f4f6;
+        }
+
+        .practice-feedback {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border: 4px solid;
+        }
+
+        .practice-feedback.correct {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #86efac;
+        }
+
+        .practice-feedback.wrong {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        .practice-submit {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            font-weight: 700;
+            font-size: 1.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #9333ea;
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .practice-submit:hover:not(:disabled) {
+            background: #7e22ce;
+        }
+
+        .practice-submit:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        /* Timeline */
+        .timeline-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .timeline-item {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            transition: all 0.3s;
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+        }
+
+        .timeline-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .timeline-item.fascismo {
+            border-left: 8px solid #000;
+        }
+
+        .timeline-item.russia {
+            border-left: 8px solid #dc2626;
+        }
+
+        .timeline-date {
+            flex-shrink: 0;
+            font-size: 2rem;
+            font-weight: 900;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+        }
+
+        .timeline-item.fascismo .timeline-date {
+            background: #000;
+            color: white;
+        }
+
+        .timeline-item.russia .timeline-date {
+            background: #dc2626;
+            color: white;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-event {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            line-height: 1.5;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-badges {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .timeline-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .timeline-badge.category-fascismo {
+            background: #f3f4f6;
+            color: #000;
+        }
+
+        .timeline-badge.category-russia {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .timeline-badge.important {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 3rem;
+            }
+            
+            .mode-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quiz-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Menu principale -->
+    <div id="menuScreen" class="menu-screen">
+        <div class="container">
+            <div class="header">
+                <h1>STORIA</h1>
+                <p>TRAINER DELLE DATE</p>
+                <div class="stats">
+                    <span class="stat-badge"><span id="fascismoCount">0</span> date Fascismo</span>
+                    <span class="stat-badge"><span id="russiaCount">0</span> date Russia</span>
+                </div>
+            </div>
+
+            <div class="category-selector">
+                <h3>SELEZIONA ARGOMENTO</h3>
+                <div class="category-buttons">
+                    <button class="category-btn all active" data-category="all">TUTTI</button>
+                    <button class="category-btn fascismo" data-category="fascismo">FASCISMO</button>
+                    <button class="category-btn russia" data-category="russia">RUSSIA</button>
+                </div>
+            </div>
+
+            <div class="mode-grid">
+                <div class="mode-card" style="--color-from: #2563eb; --color-to: #1e40af;" data-mode="flashcard">
+                    <div class="icon">📖</div>
+                    <h3>FLASHCARD</h3>
+                    <p>Ripassa le date con le carte interattive</p>
+                </div>
+                <div class="mode-card" style="--color-from: #16a34a; --color-to: #15803d;" data-mode="quiz">
+                    <div class="icon">🎯</div>
+                    <h3>QUIZ</h3>
+                    <p>Scegli la data corretta tra le opzioni</p>
+                </div>
+                <div class="mode-card" style="--color-from: #9333ea; --color-to: #7e22ce;" data-mode="practice">
+                    <div class="icon">✍️</div>
+                    <h3>PRATICA</h3>
+                    <p>Scrivi la data corretta</p>
+                </div>
+                <div class="mode-card" style="--color-from: #d97706; --color-to: #b45309;" data-mode="timeline">
+                    <div class="icon">📅</div>
+                    <h3>TIMELINE</h3>
+                    <p>Visualizza tutte le date in ordine</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flashcard -->
+    <div id="flashcardScreen" class="mode-screen flashcard hidden">
+        <div class="container">
+            <div class="mode-header">
+                <button class="back-btn" onclick="goToMenu()">← MENU</button>
+                <div class="mode-title">
+                    <h1>FLASHCARD</h1>
+                    <p><span id="flashcardProgress">1 / 10</span></p>
+                </div>
+                <div class="score-display">
+                    <div class="score-box">
+                        <div class="score-percentage"><span id="flashcardScore">0</span>%</div>
+                        <div class="score-fraction"><span id="flashcardFraction">0/0</span></div>
+                    </div>
+                    <button class="reset-btn" onclick="resetFlashcard()">🔄</button>
+                </div>
+            </div>
+
+            <div id="flashcardCard" class="flashcard" onclick="revealFlashcard()">
+                <div id="flashcardFront">
+                    <div class="flashcard-date" id="flashcardDate">1922</div>
+                    <div class="flashcard-hint">Clicca per vedere l'evento</div>
+                </div>
+                <div id="flashcardBack" class="hidden">
+                    <div class="flashcard-event" id="flashcardEvent">Marcia su Roma</div>
+                    <div class="flashcard-badge" id="flashcardCategory">FASCISMO</div>
+                </div>
+            </div>
+
+            <div id="flashcardButtons" class="flashcard-buttons hidden">
+                <button class="flashcard-btn wrong" onclick="answerFlashcard(false)">
+                    ✗ NON LO SAPEVO
+                </button>
+                <button class="flashcard-btn correct" onclick="answerFlashcard(true)">
+                    ✓ LO SAPEVO
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz -->
+    <div id="quizScreen" class="mode-screen quiz hidden">
+        <div class="container">
+            <div class="mode-header">
+                <button class="back-btn" onclick="goToMenu()">← MENU</button>
+                <div class="mode-title">
+                    <h1>QUIZ</h1>
+                    <p><span id="quizProgress">1 / 10</span></p>
+                </div>
+                <div class="score-display">
+                    <div class="score-box">
+                        <div class="score-percentage"><span id="quizScore">0</span>%</div>
+                        <div class="score-fraction"><span id="quizFraction">0/0</span></div>
+                    </div>
+                    <button class="reset-btn" onclick="resetQuiz()">🔄</button>
+                </div>
+            </div>
+
+            <div class="quiz-question">
+                <h2>Quando è avvenuto?</h2>
+                <p id="quizEvent">Marcia su Roma</p>
+            </div>
+
+            <div class="quiz-options" id="quizOptions">
+                <!-- Opzioni generate dinamicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Practice -->
+    <div id="practiceScreen" class="mode-screen practice hidden">
+        <div class="container">
+            <div class="mode-header">
+                <button class="back-btn" onclick="goToMenu()">← MENU</button>
+                <div class="mode-title">
+                    <h1>PRATICA</h1>
+                    <p><span id="practiceProgress">1 / 10</span></p>
+                </div>
+                <div class="score-display">
+                    <div class="score-box">
+                        <div class="score-percentage"><span id="practiceScore">0</span>%</div>
+                        <div class="score-fraction"><span id="practiceFraction">0/0</span></div>
+                    </div>
+                    <button class="reset-btn" onclick="resetPractice()">🔄</button>
+                </div>
+            </div>
+
+            <div class="practice-box">
+                <h2>Scrivi la data:</h2>
+                <p class="event" id="practiceEvent">Marcia su Roma</p>
+                <input 
+                    type="text" 
+                    id="practiceInput" 
+                    class="practice-input" 
+                    placeholder="es: 28 ottobre 1922"
+                    onkeypress="if(event.key === 'Enter') submitPractice()"
+                >
+                <div id="practiceFeedback" class="practice-feedback hidden"></div>
+                <button class="practice-submit" id="practiceSubmit" onclick="submitPractice()">VERIFICA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline -->
+    <div id="timelineScreen" class="mode-screen timeline hidden">
+        <div class="container">
+            <div class="mode-header">
+                <button class="back-btn" onclick="goToMenu()">← MENU</button>
+                <div class="mode-title">
+                    <h1>TIMELINE</h1>
+                </div>
+                <div style="width: 120px;"></div>
+            </div>
+
+            <div class="timeline-list" id="timelineList">
+                <!-- Timeline items generati dinamicamente -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database delle date storiche
+        const historicalDates = [
+          { date: '1917', event: 'Nasce la dittatura comunista in Russia', category: 'fascismo', importance: 'high' },
+          { date: '26 aprile 1915', event: 'Patto di Londra', category: 'fascismo', importance: 'high' },
+          { date: '12 settembre 1919', event: "D'Annunzio occupa Fiume", category: 'fascismo', importance: 'high' },
+          { date: 'Marzo 1919', event: 'Nascita dei Fasci italiani di combattimento', category: 'fascismo', importance: 'high' },
+          { date: '1919', event: 'Nascita del Partito Popolare Italiano (PPI)', category: 'fascismo', importance: 'medium' },
+          { date: 'Novembre 1919', event: 'Elezioni con sistema proporzionale - sconfitta fascisti', category: 'fascismo', importance: 'medium' },
+          { date: '1919-1920', event: 'Biennio Rosso', category: 'fascismo', importance: 'high' },
+          { date: 'Novembre 1920', event: 'Assalto fascista a Palazzo Accursio (Bologna)', category: 'fascismo', importance: 'medium' },
+          { date: 'Gennaio 1921', event: 'Congresso di Livorno - scissione PSI, nasce PCI', category: 'fascismo', importance: 'high' },
+          { date: 'Novembre 1921', event: 'Nasce il Partito Nazionale Fascista (PNF)', category: 'fascismo', importance: 'high' },
+          { date: '24 ottobre 1922', event: 'Discorso di Mussolini a Napoli', category: 'fascismo', importance: 'medium' },
+          { date: '28 ottobre 1922', event: 'Marcia su Roma', category: 'fascismo', importance: 'high' },
+          { date: '16 novembre 1922', event: 'Discorso del Bivacco', category: 'fascismo', importance: 'high' },
+          { date: 'Dicembre 1922', event: 'Istituzione del Gran Consiglio del Fascismo', category: 'fascismo', importance: 'medium' },
+          { date: '1923', event: 'Riforma Gentile della scuola', category: 'fascismo', importance: 'medium' },
+          { date: 'Aprile 1924', event: 'Elezioni con Legge Acerbo - vittoria del Listone', category: 'fascismo', importance: 'high' },
+          { date: '30 maggio 1924', event: 'Discorso di Matteotti alla Camera', category: 'fascismo', importance: 'high' },
+          { date: '10 giugno 1924', event: 'Delitto Matteotti', category: 'fascismo', importance: 'high' },
+          { date: '27 giugno 1924', event: "Secessione dell'Aventino", category: 'fascismo', importance: 'high' },
+          { date: '3 gennaio 1925', event: 'Discorso di Mussolini - inizio della dittatura', category: 'fascismo', importance: 'high' },
+          { date: '1925-1926', event: 'Leggi fascistissime', category: 'fascismo', importance: 'high' },
+          { date: '1927', event: 'Carta del Lavoro - corporativismo', category: 'fascismo', importance: 'medium' },
+          { date: '1929', event: 'Grande Crisi economica mondiale', category: 'fascismo', importance: 'high' },
+          { date: '1931', event: 'Creazione IMI (Istituto Mobiliare Italiano)', category: 'fascismo', importance: 'low' },
+          { date: '1934', event: 'Istituzione delle 22 corporazioni', category: 'fascismo', importance: 'low' },
+          { date: '3 ottobre 1935', event: "Invasione dell'Etiopia", category: 'fascismo', importance: 'high' },
+          { date: '5 maggio 1936', event: 'Entrata ad Addis Abeba', category: 'fascismo', importance: 'medium' },
+          { date: '9 maggio 1936', event: "Proclamazione dell'Impero", category: 'fascismo', importance: 'high' },
+          { date: '1938', event: 'Leggi razziali antisemite', category: 'fascismo', importance: 'high' },
+          { date: '1939', event: 'Camera dei fasci e delle corporazioni', category: 'fascismo', importance: 'medium' },
+          { date: '1855', event: 'Alessandro II diventa zar', category: 'russia', importance: 'medium' },
+          { date: '1861', event: 'Abolizione della servitù della gleba', category: 'russia', importance: 'high' },
+          { date: '1881', event: 'Assassinio di Alessandro II', category: 'russia', importance: 'high' },
+          { date: '1898', event: 'Fondazione del Partito Socialdemocratico Russo', category: 'russia', importance: 'high' },
+          { date: '22 gennaio 1905', event: 'Domenica di sangue a San Pietroburgo', category: 'russia', importance: 'high' },
+          { date: 'Giugno 1905', event: 'Ammutinamento della corazzata Potemkin', category: 'russia', importance: 'high' },
+          { date: 'Autunno 1905', event: 'Nascita dei primi Soviet', category: 'russia', importance: 'high' },
+          { date: 'Ottobre 1905', event: 'Manifesto di Ottobre - promessa della Duma', category: 'russia', importance: 'high' },
+          { date: '1906', event: 'Stolypin primo ministro - riforma agraria', category: 'russia', importance: 'medium' },
+          { date: 'Dicembre 1916', event: 'Assassinio di Rasputin', category: 'russia', importance: 'medium' },
+          { date: '23-27 febbraio 1917', event: 'Rivoluzione di Febbraio (8-12 marzo calendario gregoriano)', category: 'russia', importance: 'high' },
+          { date: '27 febbraio 1917', event: 'Creazione del governo provvisorio', category: 'russia', importance: 'high' },
+          { date: 'Marzo 1917', event: 'Abdicazione di Nicola II', category: 'russia', importance: 'high' },
+          { date: 'Aprile 1917', event: 'Ritorno di Lenin - Tesi di Aprile', category: 'russia', importance: 'high' },
+          { date: 'Giugno 1917', event: 'Primo Congresso panrusso dei Soviet', category: 'russia', importance: 'medium' },
+          { date: '3-4 luglio 1917', event: 'Giornate di luglio - repressione bolscevica', category: 'russia', importance: 'medium' },
+          { date: 'Agosto 1917', event: 'Tentativo di colpo di stato di Kornilov', category: 'russia', importance: 'high' },
+          { date: '15 settembre 1917', event: 'Kerenskij proclama la Repubblica', category: 'russia', importance: 'medium' },
+          { date: '24-25 ottobre 1917', event: 'Rivoluzione di Ottobre', category: 'russia', importance: 'high' },
+          { date: 'Novembre 1917', event: "Elezioni dell'Assemblea Costituente", category: 'russia', importance: 'medium' },
+          { date: '18 gennaio 1918', event: "Scioglimento dell'Assemblea Costituente", category: 'russia', importance: 'high' },
+          { date: 'Marzo 1918', event: 'Partito bolscevico diventa Partito Comunista', category: 'russia', importance: 'medium' },
+          { date: '3 marzo 1918', event: 'Pace di Brest-Litovsk con la Germania', category: 'russia', importance: 'high' },
+          { date: 'Luglio 1918', event: 'Fucilazione della famiglia Romanov', category: 'russia', importance: 'high' },
+          { date: '1918-1920', event: 'Guerra civile russa', category: 'russia', importance: 'high' },
+        ];
+
+        // Stato globale
+        let currentCategory = 'all';
+        let currentMode = 'menu';
+        let currentIndex = 0;
+        let shuffledDates = [];
+        let score = { correct: 0, total: 0 };
+        let showingAnswer = false;
+
+        // Inizializzazione
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCounts();
+            setupEventListeners();
+        });
+
+        function updateCounts() {
+            const fascismoCount = historicalDates.filter(d => d.category === 'fascismo').length;
+            const russiaCount = historicalDates.filter(d => d.category === 'russia').length;
+            document.getElementById('fascismoCount').textContent = fascismoCount;
+            document.getElementById('russiaCount').textContent = russiaCount;
+        }
+
+        function setupEventListeners() {
+            // Category buttons
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentCategory = this.dataset.category;
+                });
+            });
+
+            // Mode cards
+            document.querySelectorAll('.mode-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const mode = this.dataset.mode;
+                    startMode(mode);
+                });
+            });
+        }
+
+        function filterDates() {
+            if (currentCategory === 'all') return historicalDates;
+            return historicalDates.filter(d => d.category === currentCategory);
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function startMode(mode) {
+            currentMode = mode;
+            shuffledDates = shuffleArray(filterDates());
+            currentIndex = 0;
+            score = { correct: 0, total: 0 };
+            showingAnswer = false;
+
+            document.getElementById('menuScreen').classList.add('hidden');
+            
+            if (mode === 'flashcard') {
+                document.getElementById('flashcardScreen').classList.remove('hidden');
+                loadFlashcard();
+            } else if (mode === 'quiz') {
+                document.getElementById('quizScreen').classList.remove('hidden');
+                loadQuiz();
+            } else if (mode === 'practice') {
+                document.getElementById('practiceScreen').classList.remove('hidden');
+                loadPractice();
+            } else if (mode === 'timeline') {
+                document.getElementById('timelineScreen').classList.remove('hidden');
+                loadTimeline();
+            }
+        }
+
+        function goToMenu() {
+            document.querySelectorAll('.mode-screen').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            document.getElementById('menuScreen').classList.remove('hidden');
+            currentMode = 'menu';
+        }
+
+        // FLASHCARD
+        function loadFlashcard() {
+            const current = shuffledDates[currentIndex];
+            document.getElementById('flashcardDate').textContent = current.date;
+            document.getElementById('flashcardEvent').textContent = current.event;
+            document.getElementById('flashcardCategory').textContent = 
+                current.category === 'fascismo' ? 'FASCISMO' : 'RIVOLUZIONE RUSSA';
+            
+            document.getElementById('flashcardFront').classList.remove('hidden');
+            document.getElementById('flashcardBack').classList.add('hidden');
+            document.getElementById('flashcardButtons').classList.add('hidden');
+            
+            updateFlashcardProgress();
+            showingAnswer = false;
+        }
+
+        function revealFlashcard() {
+            if (!showingAnswer) {
+                document.getElementById('flashcardFront').classList.add('hidden');
+                document.getElementById('flashcardBack').classList.remove('hidden');
+                document.getElementById('flashcardButtons').classList.remove('hidden');
+                showingAnswer = true;
+            }
+        }
+
+        function answerFlashcard(correct) {
+            if (correct) score.correct++;
+            score.total++;
+            
+            nextFlashcard();
+        }
+
+        function nextFlashcard() {
+            currentIndex = (currentIndex + 1) % shuffledDates.length;
+            loadFlashcard();
+        }
+
+        function resetFlashcard() {
+            score = { correct: 0, total: 0 };
+            currentIndex = 0;
+            shuffledDates = shuffleArray(filterDates());
+            loadFlashcard();
+        }
+
+        function updateFlashcardProgress() {
+            document.getElementById('flashcardProgress').textContent = 
+                `${currentIndex + 1} / ${shuffledDates.length}`;
+            const percentage = score.total > 0 ? Math.round((score.correct / score.total) * 100) : 0;
+            document.getElementById('flashcardScore').textContent = percentage;
+            document.getElementById('flashcardFraction').textContent = 
+                `${score.correct}/${score.total}`;
+        }
+
+        // QUIZ
+        function loadQuiz() {
+            const current = shuffledDates[currentIndex];
+            document.getElementById('quizEvent').textContent = current.event;
+            
+            const otherDates = shuffledDates.filter((_, i) => i !== currentIndex);
+            const randomOthers = shuffleArray(otherDates).slice(0, 3);
+            const options = shuffleArray([current, ...randomOthers]);
+            
+            const optionsContainer = document.getElementById('quizOptions');
+            optionsContainer.innerHTML = '';
+            
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.textContent = option.date;
+                btn.onclick = () => selectQuizOption(option, current);
+                optionsContainer.appendChild(btn);
+            });
+            
+            updateQuizProgress();
+        }
+
+        function selectQuizOption(selected, correct) {
+            const isCorrect = selected.date === correct.date;
+            if (isCorrect) score.correct++;
+            score.total++;
+            
+            const buttons = document.querySelectorAll('.quiz-option');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === correct.date) {
+                    btn.classList.add('correct');
+                } else if (btn.textContent === selected.date && !isCorrect) {
+                    btn.classList.add('wrong');
+                } else {
+                    btn.classList.add('faded');
+                }
+            });
+            
+            setTimeout(() => {
+                currentIndex = (currentIndex + 1) % shuffledDates.length;
+                loadQuiz();
+            }, 1500);
+        }
+
+        function resetQuiz() {
+            score = { correct: 0, total: 0 };
+            currentIndex = 0;
+            shuffledDates = shuffleArray(filterDates());
+            loadQuiz();
+        }
+
+        function updateQuizProgress() {
+            document.getElementById('quizProgress').textContent = 
+                `${currentIndex + 1} / ${shuffledDates.length}`;
+            const percentage = score.total > 0 ? Math.round((score.correct / score.total) * 100) : 0;
+            document.getElementById('quizScore').textContent = percentage;
+            document.getElementById('quizFraction').textContent = 
+                `${score.correct}/${score.total}`;
+        }
+
+        // PRACTICE
+        function loadPractice() {
+            const current = shuffledDates[currentIndex];
+            document.getElementById('practiceEvent').textContent = current.event;
+            document.getElementById('practiceInput').value = '';
+            document.getElementById('practiceInput').disabled = false;
+            document.getElementById('practiceFeedback').classList.add('hidden');
+            document.getElementById('practiceSubmit').disabled = false;
+            
+            updatePracticeProgress();
+        }
+
+        function submitPractice() {
+            const userAnswer = document.getElementById('practiceInput').value.trim();
+            if (!userAnswer) return;
+            
+            const current = shuffledDates[currentIndex];
+            const isCorrect = userAnswer.toLowerCase() === current.date.toLowerCase();
+            
+            if (isCorrect) score.correct++;
+            score.total++;
+            
+            const feedback = document.getElementById('practiceFeedback');
+            feedback.classList.remove('hidden');
+            
+            if (isCorrect) {
+                feedback.className = 'practice-feedback correct';
+                feedback.innerHTML = '✓ CORRETTO!';
+            } else {
+                feedback.className = 'practice-feedback wrong';
+                feedback.innerHTML = `✗ SBAGLIATO<br>La risposta corretta era: <strong>${current.date}</strong>`;
+            }
+            
+            document.getElementById('practiceInput').disabled = true;
+            document.getElementById('practiceSubmit').disabled = true;
+            
+            setTimeout(() => {
+                currentIndex = (currentIndex + 1) % shuffledDates.length;
+                loadPractice();
+            }, 2000);
+        }
+
+        function resetPractice() {
+            score = { correct: 0, total: 0 };
+            currentIndex = 0;
+            shuffledDates = shuffleArray(filterDates());
+            loadPractice();
+        }
+
+        function updatePracticeProgress() {
+            document.getElementById('practiceProgress').textContent = 
+                `${currentIndex + 1} / ${shuffledDates.length}`;
+            const percentage = score.total > 0 ? Math.round((score.correct / score.total) * 100) : 0;
+            document.getElementById('practiceScore').textContent = percentage;
+            document.getElementById('practiceFraction').textContent = 
+                `${score.correct}/${score.total}`;
+        }
+
+        // TIMELINE
+        function loadTimeline() {
+            const sortedDates = [...filterDates()].sort((a, b) => {
+                const getYear = (dateStr) => {
+                    const match = dateStr.match(/\d{4}/);
+                    return match ? parseInt(match[0]) : 0;
+                };
+                return getYear(a.date) - getYear(b.date);
+            });
+            
+            const container = document.getElementById('timelineList');
+            container.innerHTML = '';
+            
+            sortedDates.forEach(item => {
+                const div = document.createElement('div');
+                div.className = `timeline-item ${item.category}`;
+                div.innerHTML = `
+                    <div class="timeline-date">${item.date}</div>
+                    <div class="timeline-content">
+                        <div class="timeline-event">${item.event}</div>
+                        <div class="timeline-badges">
+                            <span class="timeline-badge category-${item.category}">
+                                ${item.category === 'fascismo' ? 'FASCISMO' : 'RUSSIA'}
+                            </span>
+                            ${item.importance === 'high' ? '<span class="timeline-badge important">IMPORTANTE</span>' : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>
